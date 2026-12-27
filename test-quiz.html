@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trang Trắc Nghiệm Mẫu - Test Quiz Study Assistant</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .intro {
+      color: #475569;
+      margin-bottom: 24px;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .question-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .option-label {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .option-label:hover {
+      background-color: #f8fafc;
+    }
+
+    .text-options p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bài kiểm tra kiến thức Web &amp; JavaScript (Trang mẫu)</h1>
+  <p class="intro">
+    Mở tiện ích <strong>Quiz Study Assistant</strong> trên thanh công cụ Chrome, nhập Gemini API Key và nhấn <strong>Start</strong> để kiểm tra khả năng quét các dạng câu hỏi bên dưới.
+  </p>
+
+  <!-- Dạng 1: Câu hỏi dùng input radio -->
+  <form>
+    <div class="question-card">
+      <p class="question-title">Câu 1: Trong Chrome Extension Manifest V3, thành phần nào thay thế cho background page truyền thống?</p>
+      <label class="option-label">
+        <input type="radio" name="q1" value="A" /> A. Web Worker
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q1" value="B" /> B. Service Worker
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q1" value="C" /> C. Shared Worker
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q1" value="D" /> D. Content Script
+      </label>
+    </div>
+
+    <div class="question-card">
+      <p class="question-title">Câu 2: Phương thức nào của JavaScript được dùng để chuyển một chuỗi JSON thành đối tượng (Object)?</p>
+      <label class="option-label">
+        <input type="radio" name="q2" value="A" /> A. JSON.stringify()
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q2" value="B" /> B. JSON.toObject()
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q2" value="C" /> C. JSON.parse()
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q2" value="D" /> D. JSON.decode()
+      </label>
+    </div>
+
+    <!-- Dạng 2: Câu hỏi dùng checkbox -->
+    <fieldset class="question-card">
+      <legend class="question-title">Câu 3: Những giao thức nào sau đây là chuẩn truyền tải siêu văn bản phổ biến trên Web?</legend>
+      <label class="option-label">
+        <input type="checkbox" name="q3" value="A" /> A. HTTP
+      </label>
+      <label class="option-label">
+        <input type="checkbox" name="q3" value="B" /> B. HTTPS
+      </label>
+      <label class="option-label">
+        <input type="checkbox" name="q3" value="C" /> C. SMTP
+      </label>
+      <label class="option-label">
+        <input type="checkbox" name="q3" value="D" /> D. FTP
+      </label>
+    </fieldset>
+  </form>
+
+  <!-- Dạng 3: Câu hỏi dạng văn bản thuần A, B, C, D -->
+  <article class="question-card text-options">
+    <p class="question-title">Câu 4: Độ phức tạp thời gian trung bình của thuật toán tìm kiếm nhị phân (Binary Search) trên mảng đã sắp xếp là bao nhiêu?</p>
+    <p>A. O(1)</p>
+    <p>B. O(n)</p>
+    <p>C. O(log n)</p>
+    <p>D. O(n log n)</p>
+  </article>
+</body>
+</html>

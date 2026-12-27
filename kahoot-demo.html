@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kahoot Demo Local - 30 Câu Hỏi (Chữ &amp; Hình Ảnh)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #46178f 0%, #25076b 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 840px;
+    }
+
+    .center-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 15px;
+      color: #e9d5ff;
+      margin-bottom: 26px;
+      line-height: 1.6;
+    }
+
+    .btn-main {
+      background: #ffffff;
+      color: #46178f;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-main:hover {
+      background: #f3e8ff;
+    }
+
+    .btn-main:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timer-pill {
+      background: #7c3aed;
+      min-width: 64px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .timer-pill.low {
+      background: #dc2626;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .progress-seg {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .progress-seg.done {
+      background: #a78bfa;
+    }
+
+    .progress-seg.active {
+      background: #ffffff;
+    }
+
+    .quiz-stage {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .question-box {
+      background: #ffffff;
+      color: #1e1b4b;
+      border-radius: 12px;
+      padding: 20px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .question-img-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .question-img-wrap.no-text {
+      margin-top: 0;
+    }
+
+    .question-img {
+      max-width: 100%;
+      max-height: 230px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: block;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: none;
+      border-radius: 10px;
+      padding: 16px 18px;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      min-height: 70px;
+      transition: transform 0.1s ease, opacity 0.2s ease, filter 0.15s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-btn.red {
+      background: #e21b3c;
+      box-shadow: 0 4px 0 #a3122a;
+    }
+
+    .answer-btn.blue {
+      background: #1368ce;
+      box-shadow: 0 4px 0 #0d4b96;
+    }
+
+    .answer-btn.yellow {
+      background: #d89e00;
+      box-shadow: 0 4px 0 #9c7200;
+    }
+
+    .answer-btn.green {
+      background: #26890c;
+      box-shadow: 0 4px 0 #1b6308;
+    }
+
+    .answer-btn.dimmed {
+      opacity: 0.35;
+    }
+
+    .answer-btn.is-correct {
+      outline: 4px solid #86efac;
+      opacity: 1 !important;
+    }
+
+    .answer-btn.is-wrong {
+      outline: 4px solid #fca5a5;
+    }
+
+    .shape {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-bar {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .feedback-bar.ok {
+      background: rgba(22, 163, 74, 0.9);
+    }
+
+    .feedback-bar.err {
+      background: rgba(220, 38, 38, 0.9);
+    }
+
+    .btn-next {
+      background: #ffffff;
+      color: #1e1b4b;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-next:hover {
+      background: #f1f5f9;
+    }
+
+    .score-big {
+      font-size: 52px;
+      font-weight: 900;
+      color: #fde047;
+      margin: 12px 0 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .answer-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Màn hình chờ (Lobby) -->
+    <section id="lobbyScreen" class="center-card">
+      <div class="logo">Kahoot! Demo Local (30 Câu)</div>
+      <p class="desc">
+        Bộ đề 30 câu hỏi trắc nghiệm gồm <strong>24 câu chữ</strong> và <strong>6 câu hỏi có hình ảnh</strong> (hình học, biểu đồ, quốc kỳ, biển báo, phân tử hóa học, và câu thuần hình ảnh).<br />
+        Hãy bật <strong>Bật chế độ quét trang (Kahoot)</strong> trên tiện ích rồi bấm <strong>Bắt đầu chơi</strong> để test!
+      </p>
+      <button id="startGameBtn" class="btn-main" type="button">Bắt đầu chơi (30 câu)</button>
+    </section>
+
+    <!-- Màn hình câu hỏi -->
+    <section id="quizScreen" class="hidden">
+      <div class="top-bar">
+        <span id="counterPill" class="pill">Câu 1 / 30</span>
+        <span id="timerPill" class="pill timer-pill">25s</span>
+        <span id="scorePill" class="pill">Điểm: 0</span>
+      </div>
+
+      <div id="progressBar" class="progress-bar"></div>
+
+      <div class="quiz-stage">
+        <div class="question-box">
+          <h2 id="questionText" class="question-text"></h2>
+          <div id="questionImgWrap" class="question-img-wrap hidden">
+            <img id="questionImg" class="question-img" alt="Hình minh họa câu hỏi" />
+          </div>
+        </div>
+
+        <div id="answerGrid" class="answer-grid" role="radiogroup" aria-label="Các lựa chọn đáp án"></div>
+
+        <div id="feedbackBar" class="feedback-bar hidden">
+          <span id="feedbackMsg"></span>
+          <button id="nextBtn" class="btn-next" type="button">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Màn hình tổng kết -->
+    <section id="summaryScreen" class="center-card hidden">
+      <div class="logo">Hoàn thành 30 câu!</div>
+      <div id="finalScore" class="score-big">0 / 30</div>
+      <p id="finalDesc" class="desc"></p>
+      <button id="replayBtn" class="btn-main" type="button">Chơi lại từ đầu</button>
+    </section>
+  </main>
+
+  <script>
+    // Hàm vẽ các hình minh họa PNG sắc nét hoàn toàn cục bộ (không cần Internet, không lỗi CORS)
+    function makeCanvasImage(width, height, drawFn) {
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      drawFn(ctx, width, height);
+      return c.toDataURL("image/png");
+    }
+
+    const IMG_PYTHAGORAS = makeCanvasImage(480, 240, (ctx) => {
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(120, 195);
+      ctx.lineTo(120, 55);
+      ctx.lineTo(350, 195);
+      ctx.closePath();
+      ctx.fillStyle = "#eff6ff";
+      ctx.fill();
+      ctx.stroke();
+
+      // Ký hiệu góc vuông
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(120, 175, 20, 20);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText("3 cm", 55, 130);
+      ctx.fillText("4 cm", 215, 225);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillText("x = ?", 245, 108);
+    });
+
+    const IMG_BAR_CHART = makeCanvasImage(520, 250, (ctx) => {
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("Biểu đồ doanh thu theo quý (tỷ đồng)", 95, 28);
+
+      // Trục
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(60, 45);
+      ctx.lineTo(60, 205);
+      ctx.lineTo(475, 205);
+      ctx.stroke();
+
+      const bars = [
+        { label: "Quý 1", val: 40, color: "#3b82f6" },
+        { label: "Quý 2", val: 65, color: "#10b981" },
+        { label: "Quý 3", val: 92, color: "#f59e0b" },
+        { label: "Quý 4", val: 55, color: "#8b5cf6" }
+      ];
+
+      bars.forEach((b, i) => {
+        const x = 95 + i * 95;
+        const h = Math.round((b.val / 100) * 145);
+        const y = 205 - h;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(x, y, 54, h);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(String(b.val), x + 17, y - 8);
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText(b.label, x + 4, 228);
+      });
+    });
+
+    const IMG_JAPAN_FLAG = makeCanvasImage(400, 240, (ctx) => {
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(20, 20, 360, 200);
+
+      ctx.fillStyle = "#bc002d";
+      ctx.beginPath();
+      ctx.arc(200, 120, 62, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const IMG_NO_ENTRY_SIGN = makeCanvasImage(300, 240, (ctx) => {
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.arc(150, 120, 92, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(82, 102, 136, 36);
+    });
+
+    const IMG_H2O_MOLECULE = makeCanvasImage(460, 240, (ctx) => {
+      // Liên kết
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(230, 85);
+      ctx.lineTo(135, 165);
+      ctx.moveTo(230, 85);
+      ctx.lineTo(325, 165);
+      ctx.stroke();
+
+      // Nguyên tử O
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(230, 85, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2 nguyên tử H
+      ctx.fillStyle = "#3b82f6";
+      ctx.beginPath();
+      ctx.arc(135, 165, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(325, 165, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("O", 217, 96);
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("H", 126, 174);
+      ctx.fillText("H", 316, 174);
+    });
+
+    const IMG_RECT_AREA_ONLY = makeCanvasImage(520, 240, (ctx) => {
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("Tính diện tích hình chữ nhật bên dưới?", 78, 34);
+
+      ctx.fillStyle = "#dcfce7";
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 4;
+      ctx.fillRect(110, 62, 280, 125);
+      ctx.strokeRect(110, 62, 280, 125);
+
+      ctx.fillStyle = "#065f46";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText("8 m", 232, 218);
+      ctx.fillText("5 m", 406, 132);
+    });
+
+    const demoQuestions = [
+      // Câu 1 (Chữ)
+      {
+        q: "Đại dương bao phủ khoảng bao nhiêu phần trăm bề mặt Trái Đất?",
+        options: ["25%", "71%", "54%", "10%"],
+        ans: 1
+      },
+      // Câu 2 (Hình ảnh #1 - Tam giác vuông)
+      {
+        q: "Dựa vào hình tam giác vuông bên dưới, độ dài cạnh huyền x bằng bao nhiêu?",
+        img: IMG_PYTHAGORAS,
+        options: ["5 cm", "6 cm", "7 cm", "12 cm"],
+        ans: 0
+      },
+      // Câu 3 (Chữ)
+      {
+        q: "Hành tinh nào lớn nhất trong Hệ Mặt Trời?",
+        options: ["Sao Thổ", "Sao Mộc", "Sao Thiên Vương", "Sao Hải Vương"],
+        ans: 1
+      },
+      // Câu 4 (Chữ)
+      {
+        q: "Ký hiệu hóa học của nguyên tố Vàng là gì?",
+        options: ["Ag", "Gd", "Au", "Fe"],
+        ans: 2
+      },
+      // Câu 5 (Hình ảnh #2 - Biểu đồ cột)
+      {
+        q: "Quan sát biểu đồ trong hình, quý nào đạt doanh thu cao nhất?",
+        img: IMG_BAR_CHART,
+        options: ["Quý 1", "Quý 2", "Quý 3", "Quý 4"],
+        ans: 2
+      },
+      // Câu 6 (Chữ)
+      {
+        q: "Trong Chrome Extension Manifest V3, thành phần nào thay thế cho background page?",
+        options: ["Web Worker", "Service Worker", "Shared Worker", "Content Script"],
+        ans: 1
+      },
+      // Câu 7 (Chữ)
+      {
+        q: "Ngôn ngữ nào chạy trực tiếp trong trình duyệt để xử lý tương tác phía Front End?",
+        options: ["JavaScript", "PHP", "C#", "SQL"],
+        ans: 0
+      },
+      // Câu 8 (Chữ - Đúng/Sai)
+      {
+        q: "Đúng hay Sai: Giao thức HTTPS mã hóa dữ liệu truyền tải giữa trình duyệt và máy chủ.",
+        options: ["Đúng", "Sai"],
+        ans: 0
+      },
+      // Câu 9 (Hình ảnh #3 - Quốc kỳ Nhật Bản)
+      {
+        q: "Hình ảnh bên dưới là quốc kỳ của quốc gia nào?",
+        img: IMG_JAPAN_FLAG,
+        options: ["Hàn Quốc", "Nhật Bản", "Bangladesh", "Thụy Sĩ"],
+        ans: 1
+      },
+      // Câu 10 (Chữ)
+      {
+        q: "Trong mô hình MVC, chữ 'C' là viết tắt của thành phần nào?",
+        options: ["Component", "Controller", "Container", "Compiler"],
+        ans: 1
+      },
+      // Câu 11 (Chữ)
+      {
+        q: "Độ phức tạp thời gian trung bình của thuật toán tìm kiếm nhị phân (Binary Search) là gì?",
+        options: ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
+        ans: 2
+      },
+      // Câu 12 (Chữ)
+      {
+        q: "Châu lục nào có diện tích lớn nhất trên Trái Đất?",
+        options: ["Châu Phi", "Châu Âu", "Châu Mỹ", "Châu Á"],
+        ans: 3
+      },
+      // Câu 13 (Chữ)
+      {
+        q: "Đỉnh núi cao nhất thế giới so với mực nước biển là đỉnh nào?",
+        options: ["K2", "Everest", "Fansipan", "Kilimanjaro"],
+        ans: 1
+      },
+      // Câu 14 (Hình ảnh #4 - Biển báo giao thông)
+      {
+        q: "Biển báo giao thông trong hình dưới đây mang ý nghĩa gì?",
+        img: IMG_NO_ENTRY_SIGN,
+        options: ["Cấm rẽ trái", "Cấm dừng và đỗ xe", "Cấm đi ngược chiều", "Đường ưu tiên"],
+        ans: 2
+      },
+      // Câu 15 (Chữ)
+      {
+        q: "Trong SQL, câu lệnh nào dùng để lấy dữ liệu từ một bảng?",
+        options: ["GET", "SELECT", "FETCH", "OPEN"],
+        ans: 1
+      },
+      // Câu 16 (Chữ)
+      {
+        q: "Mã trạng thái HTTP 404 có ý nghĩa gì?",
+        options: ["Thành công", "Không có quyền truy cập", "Không tìm thấy tài nguyên", "Lỗi máy chủ nội bộ"],
+        ans: 2
+      },
+      // Câu 17 (Chữ)
+      {
+        q: "Trong hệ nhị phân, số thập phân 10 được biểu diễn như thế nào?",
+        options: ["1001", "1010", "1100", "1110"],
+        ans: 1
+      },
+      // Câu 18 (Chữ)
+      {
+        q: "Cơ quan nào trong cơ thể người có nhiệm vụ bơm máu đi nuôi toàn thân?",
+        options: ["Phổi", "Gan", "Tim", "Thận"],
+        ans: 2
+      },
+      // Câu 19 (Hình ảnh #5 - Phân tử H2O)
+      {
+        q: "Mô hình liên kết hóa học trong hình biểu diễn phân tử của chất nào?",
+        img: IMG_H2O_MOLECULE,
+        options: ["Khí Cacbonic (CO2)", "Nước (H2O)", "Amoniac (NH3)", "Metan (CH4)"],
+        ans: 1
+      },
+      // Câu 20 (Chữ)
+      {
+        q: "Trong CSS, thuộc tính nào dùng để thay đổi màu chữ của phần tử?",
+        options: ["font-color", "text-color", "color", "foreground"],
+        ans: 2
+      },
+      // Câu 21 (Chữ)
+      {
+        q: "Tác giả của tác phẩm 'Truyện Kiều' là ai?",
+        options: ["Nguyễn Trãi", "Nguyễn Du", "Hồ Xuân Hương", "Nguyễn Đình Chiểu"],
+        ans: 1
+      },
+      // Câu 22 (Chữ - Đúng/Sai)
+      {
+        q: "Đúng hay Sai: Cá heo là động vật thuộc lớp Cá.",
+        options: ["Đúng", "Sai"],
+        ans: 1
+      },
+      // Câu 23 (Chữ)
+      {
+        q: "Trong ASP.NET Core MVC, tệp View sử dụng cú pháp Razor có đuôi mở rộng là gì?",
+        options: [".aspx", ".cshtml", ".jsp", ".razorjs"],
+        ans: 1
+      },
+      // Câu 24 (Chữ)
+      {
+        q: "Hành tinh nào được mệnh danh là 'Hành tinh Đỏ'?",
+        options: ["Sao Kim", "Sao Hỏa", "Sao Thủy", "Sao Mộc"],
+        ans: 1
+      },
+      // Câu 25 (Hình ảnh #6 - Thuần hình ảnh, không có chữ ở đề bài!)
+      {
+        q: "",
+        img: IMG_RECT_AREA_ONLY,
+        options: ["13 m²", "26 m²", "40 m²", "64 m²"],
+        ans: 2
+      },
+      // Câu 26 (Chữ)
+      {
+        q: "Đơn vị đo cường độ dòng điện trong hệ SI là gì?",
+        options: ["Vôn (V)", "Ampe (A)", "Ôm (Ω)", "Oát (W)"],
+        ans: 1
+      },
+      // Câu 27 (Chữ)
+      {
+        q: "Trong JavaScript, phương thức nào chuyển một chuỗi JSON thành đối tượng (Object)?",
+        options: ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.decode()"],
+        ans: 1
+      },
+      // Câu 28 (Chữ)
+      {
+        q: "Con sông nào dài nhất thế giới?",
+        options: ["Sông Mê Kông", "Sông Nile", "Sông Mississippi", "Sông Dương Tử"],
+        ans: 1
+      },
+      // Câu 29 (Chữ)
+      {
+        q: "Trong Git, lệnh nào dùng để tải các thay đổi mới nhất từ kho lưu trữ từ xa về và gộp vào nhánh hiện tại?",
+        options: ["git push", "git pull", "git commit", "git init"],
+        ans: 1
+      },
+      // Câu 30 (Chữ)
+      {
+        q: "Vitamin nào chủ yếu được cơ thể tổng hợp khi tiếp xúc với ánh nắng mặt trời?",
+        options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"],
+        ans: 3
+      }
+    ];
+
+    const COLORS = ["red", "blue", "yellow", "green"];
+    const SHAPES = ["▲", "◆", "●", "■"];
+    const SECONDS_PER_QUESTION = 25;
+
+    const lobbyScreen = document.getElementById("lobbyScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const counterPill = document.getElementById("counterPill");
+    const timerPill = document.getElementById("timerPill");
+    const scorePill = document.getElementById("scorePill");
+    const progressBar = document.getElementById("progressBar");
+    const questionText = document.getElementById("questionText");
+    const questionImgWrap = document.getElementById("questionImgWrap");
+    const questionImg = document.getElementById("questionImg");
+    const answerGrid = document.getElementById("answerGrid");
+    const feedbackBar = document.getElementById("feedbackBar");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const finalScore = document.getElementById("finalScore");
+    const finalDesc = document.getElementById("finalDesc");
+
+    let currentIndex = 0;
+    let score = 0;
+    let timeLeft = SECONDS_PER_QUESTION;
+    let timerId = null;
+    let answered = false;
+
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      lobbyScreen.classList.add("hidden");
+      summaryScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderProgress() {
+      progressBar.innerHTML = "";
+      demoQuestions.forEach((_, idx) => {
+        const seg = document.createElement("div");
+        seg.className = "progress-seg";
+        if (idx < currentIndex) seg.classList.add("done");
+        else if (idx === currentIndex) seg.classList.add("active");
+        progressBar.appendChild(seg);
+      });
+    }
+
+    function renderQuestion() {
+      clearInterval(timerId);
+      answered = false;
+      timeLeft = SECONDS_PER_QUESTION;
+
+      const item = demoQuestions[currentIndex];
+      counterPill.textContent = `Câu ${currentIndex + 1} / ${demoQuestions.length}`;
+      scorePill.textContent = `Điểm: ${score}`;
+      timerPill.textContent = `${timeLeft}s`;
+      timerPill.classList.remove("low");
+      renderProgress();
+
+      if (item.q) {
+        questionText.textContent = item.q;
+        questionText.classList.remove("hidden");
+      } else {
+        questionText.textContent = "";
+        questionText.classList.add("hidden");
+      }
+
+      if (item.img) {
+        questionImg.src = item.img;
+        questionImgWrap.classList.remove("hidden");
+        questionImgWrap.classList.toggle("no-text", !item.q);
+      } else {
+        questionImg.removeAttribute("src");
+        questionImgWrap.classList.add("hidden");
+      }
+
+      answerGrid.innerHTML = "";
+      feedbackBar.classList.add("hidden");
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `answer-btn ${COLORS[idx % COLORS.length]}`;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", "false");
+        btn.innerHTML = `<span class="shape">${SHAPES[idx % SHAPES.length]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleAnswer(idx));
+        answerGrid.appendChild(btn);
+      });
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerPill.textContent = `${timeLeft}s`;
+        if (timeLeft <= 5) {
+          timerPill.classList.add("low");
+        }
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerId);
+
+      const item = demoQuestions[currentIndex];
+      const buttons = Array.from(answerGrid.querySelectorAll(".answer-btn"));
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.ans) {
+          btn.classList.add("is-correct");
+        } else {
+          btn.classList.add("dimmed");
+          if (idx === selectedIdx) {
+            btn.classList.add("is-wrong");
+          }
+        }
+      });
+
+      const isCorrect = selectedIdx === item.ans;
+      if (isCorrect) {
+        score++;
+        scorePill.textContent = `Điểm: ${score}`;
+        feedbackBar.className = "feedback-bar ok";
+        feedbackMsg.textContent = "Chính xác! +1 điểm";
+      } else if (selectedIdx === -1) {
+        feedbackBar.className = "feedback-bar err";
+        feedbackMsg.textContent = `Hết giờ! Đáp án đúng là: ${item.options[item.ans]}`;
+      } else {
+        feedbackBar.className = "feedback-bar err";
+        feedbackMsg.textContent = `Chưa đúng! Đáp án đúng là: ${item.options[item.ans]}`;
+      }
+
+      nextBtn.textContent =
+        currentIndex === demoQuestions.length - 1 ? "Xem tổng kết →" : "Câu tiếp theo →";
+    }
+
+    function showSummary() {
+      clearInterval(timerId);
+      quizScreen.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+      finalScore.textContent = `${score} / ${demoQuestions.length}`;
+      finalDesc.textContent = `Bạn đã trả lời đúng ${Math.round(
+        (score / demoQuestions.length) * 100
+      )}% số câu hỏi trong bài demo 30 câu.`;
+    }
+
+    startGameBtn.addEventListener("click", startGame);
+    replayBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < demoQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+  </script>
+</body>
+</html>
